@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/* Light blue "sky" theme. Change these values to re-colour the app. */
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, sans-serif;
+  --color-background: #eef6ff;
+  --color-surface: #ffffff;
+  --color-surface-2: #dcecff;
+  --color-primary: #1668c5;
+  --color-primary-hover: #10508f;
+  --color-accent: #38bdf8;
+  --color-text: #0f2a47;
+  --color-muted: #4a617a;
+  --color-line: #c9ddf2;
+  --color-success: #15743a;
+  --color-warning: #955d06;
+  --color-danger: #b42318;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { background: var(--color-background); color: var(--color-text); font-family: var(--font-sans); min-height: 100vh; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; }
+  :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+  button:not(:disabled), select { cursor: pointer; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-8; }
+  .card { @apply rounded-2xl bg-surface shadow-[0_8px_30px_rgb(22_104_197/0.10)]; }
+  .field { @apply w-full rounded-full border border-line bg-surface px-4 py-2.5 text-sm text-text placeholder:text-muted/60 focus:border-primary focus:outline-none disabled:opacity-60; }
+  textarea.field { @apply rounded-2xl; }
+  .field[aria-invalid="true"] { @apply border-danger; }
+  .eyebrow { @apply text-sm font-semibold text-primary; }
+  dialog.modal::backdrop { background: rgb(15 42 71 / 0.45); }
+}
+
+/* ---------- Animations ---------- */
+
+/* Scroll in / out (used by the Reveal component) */
+.reveal { opacity: 0; translate: 0 28px; scale: 0.97; transition: opacity 0.6s ease, translate 0.6s ease, scale 0.6s ease; }
+.reveal.is-visible, .reveal:focus-within { opacity: 1; translate: 0 0; scale: 1; }
+
+/* A newly opened page */
+@keyframes page-in { from { opacity: 0; translate: 0 16px; } }
+.page-in { animation: page-in 0.45s ease-out; }
+
+/* Old page fades out, new page slides in (browsers with View Transitions) */
+@keyframes view-out { to { opacity: 0; translate: 0 -14px; } }
+::view-transition-old(root) { animation: view-out 0.2s ease-in both; }
+::view-transition-new(root) { animation: page-in 0.35s ease-out 0.1s both; }
+.site-header { view-transition-name: site-header; }
+
+/* Hero: items arrive one after another, circles float */
+.stagger > * { animation: page-in 0.6s ease-out backwards; }
+.stagger > :nth-child(2) { animation-delay: 0.1s; }
+.stagger > :nth-child(3) { animation-delay: 0.2s; }
+.stagger > :nth-child(4) { animation-delay: 0.3s; }
+@keyframes float { 50% { translate: 0 -18px; } }
+.float { animation: float 6s ease-in-out infinite; }
+
+/* Mobile menu and dashboard drawer */
+@keyframes drop-in { from { opacity: 0; translate: 0 -12px; } }
+.drop-in { animation: drop-in 0.3s ease-out; }
+@keyframes slide-in { from { translate: -100% 0; } }
+.slide-in { animation: slide-in 0.3s ease-out; }
+
+/* Dialog opens and closes smoothly */
+dialog.modal { opacity: 0; scale: 0.9; transition: opacity 0.25s, scale 0.25s, display 0.25s allow-discrete, overlay 0.25s allow-discrete; }
+dialog.modal[open] { opacity: 1; scale: 1; }
+@starting-style { dialog.modal[open] { opacity: 0; scale: 0.9; } }
+
+/* Hover: icons wiggle */
+@keyframes wiggle { 25% { rotate: -12deg; } 75% { rotate: 12deg; } }
+.group:hover .wiggle { animation: wiggle 0.5s ease-in-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; translate: none; scale: none; }
+}
